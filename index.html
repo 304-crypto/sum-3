@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thumbnail Master 11.0 - Pro Readability Edition</title>
+
+  <!-- 기본 폰트 -->
+  <link rel="stylesheet" type="text/css" href="https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeo.css">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- 가독성 좋은 폰트 추가(추천 10종 중 일부) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css">
+  <link rel="stylesheet" href="https://spoqa.github.io/spoqa-han-sans/css/SpoqaHanSansNeo.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Google Fonts: 가독성 위주 -->
+  <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&family=Gowun+Dodum&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Gothic:wght@400;700;800&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-main:#f1f5f9;
+      --sidebar-bg:#ffffff;
+      --accent:#3b82f6;
+      --border:#e2e8f0;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'NanumSquareNeo',sans-serif;letter-spacing:-0.02em;}
+    body{background-color:var(--bg-main);display:flex;height:100vh;overflow:hidden;}
+
+    .sidebar{
+      width:500px;background:var(--sidebar-bg);
+      border-right:1px solid var(--border);
+      display:flex;flex-direction:column;height:100%;overflow-y:auto;
+    }
+    .sidebar-header{
+      padding:20px 30px;border-bottom:1px solid var(--border);
+      background:#fff;position:sticky;top:0;z-index:10;
+    }
+    .sidebar-header h1{font-size:18px;font-weight:900;color:#333;}
+    .config-section{padding:20px 30px;border-bottom:1px solid var(--border);}
+    .config-title{font-size:11px;font-weight:800;color:#94a3b8;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;}
+
+    textarea{
+      width:100%;padding:12px;border:2px solid var(--border);border-radius:10px;
+      font-size:15px;font-weight:700;resize:none;min-height:90px;background:#f8fafc;
+    }
+
+    .align-group{display:flex;gap:8px;margin-top:8px;}
+    .align-btn{
+      flex:1;height:40px;border:2px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:0.2s;
+    }
+    .align-btn svg{width:18px;height:18px;fill:#64748b;}
+    .align-btn.active{background:#333;border-color:#333;}
+    .align-btn.active svg{fill:#fff;}
+
+    .select,.hex-input{
+      width:100%;height:42px;padding:0 10px;border:2px solid var(--border);
+      border-radius:8px;font-size:13px;font-weight:700;background:#fff;
+    }
+
+    .file-label{
+      display:block;width:100%;padding:12px;background:#f1f5f9;border:2px dashed #cbd5e1;border-radius:10px;
+      text-align:center;cursor:pointer;font-size:13px;font-weight:800;color:#64748b;transition:0.2s;
+    }
+    .file-label:hover{background:#e2e8f0;border-color:#94a3b8;}
+    #image-upload{display:none;}
+
+    .preset-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+    .preset-card{border:2px solid var(--border);border-radius:6px;padding:4px;cursor:pointer;text-align:center;transition:0.2s;}
+    .preset-card:hover{border-color:#333;}
+    .preset-box{width:100%;height:25px;border-radius:4px;margin-bottom:4px;}
+    .preset-label{font-size:8px;font-weight:800;color:#64748b;}
+
+    .main-content{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px;justify-content:center;}
+    .preview-wrap{background:#fff;padding:15px;border-radius:20px;box-shadow:0 30px 60px rgba(0,0,0,0.1);}
+    canvas{width:450px;height:450px;border-radius:10px;display:block;}
+
+    .btn-download{
+      width:100%;max-width:450px;margin-top:20px;padding:18px;background:#000;color:#fff;
+      border:none;border-radius:14px;font-size:16px;font-weight:900;cursor:pointer;
+    }
+
+    .range-wrap{margin-bottom:12px;}
+    .range-header{display:flex;justify-content:space-between;margin-bottom:4px;font-size:11px;font-weight:800;color:#94a3b8;}
+    .range-val{color:#333;}
+    input[type="range"]{width:100%;accent-color:#333;cursor:pointer;}
+
+    .color-group{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+    .color-input{width:40px;height:40px;padding:2px;border:2px solid var(--border);border-radius:8px;cursor:pointer;}
+
+    .mini-note{font-size:12px;color:#64748b;line-height:1.5;margin-top:8px;}
+    .toggle-row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+    .toggle-row label{font-size:12px;font-weight:800;color:#334155;display:flex;gap:6px;align-items:center;}
+    .btn-link{
+      font-size:10px;border:none;background:none;color:#f43f5e;cursor:pointer;font-weight:800;padding:0;margin-top:6px;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>Thumbnail Master 11.0</h1>
+    </div>
+
+    <!-- 1. 텍스트 설정 -->
+    <div class="config-section">
+      <div class="config-title">텍스트 편집 및 정렬</div>
+      <textarea id="text-input">입력하소서..</textarea>
+
+      <div class="mini-note">
+        <b>강조 줄</b>은 줄 맨 앞에 <b>!</b> 붙이면 됩니다.<br>
+        예) <b>!이 줄만 강조</b>
+      </div>
+
+      <div class="align-group">
+        <button class="align-btn" data-align="left">
+          <svg viewBox="0 0 24 24"><path d="M3 15h18v-2H3v2zm0 4h18v-2H3v2zm0-8h18V9H3v2zm0-6v2h18V5H3z"/></svg>
+        </button>
+        <button class="align-btn active" data-align="center">
+          <svg viewBox="0 0 24 24"><path d="M7 15h10v-2H7v2zm-4 4h18v-2H3v2zm4-8h10V9H7v2zm-4-6v2h18V5H3z"/></svg>
+        </button>
+        <button class="align-btn" data-align="right">
+          <svg viewBox="0 0 24 24"><path d="M3 15h18v-2H3v2zm0 4h18v-2H3v2zm0-8h18V9H3v2zm0-6v2h18V5H3z" transform="scale(-1, 1) translate(-24, 0)"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 배경 이미지 설정 -->
+    <div class="config-section">
+      <div class="config-title">배경 사진 및 불투명도</div>
+      <label for="image-upload" class="file-label">📁 내 컴퓨터 사진 업로드<br>새로고침하면 날라가유</label>
+      <input type="file" id="image-upload" accept="image/*">
+
+      <div style="margin-top:15px;">
+        <div class="range-wrap">
+          <div class="range-header"><span>사진 불투명도 (Opacity)</span><span class="range-val" id="opacity-val">100%</span></div>
+          <input type="range" id="image-opacity" min="0" max="100" value="100">
+        </div>
+
+        <div class="range-wrap">
+          <div class="range-header"><span>사진 위 오버레이 (가독성)</span><span class="range-val" id="overlay-val">0%</span></div>
+          <input type="range" id="image-overlay" min="0" max="80" value="0">
+        </div>
+      </div>
+
+      <button onclick="resetImage()" class="btn-link">사진 삭제 후 배경색만 사용</button>
+    </div>
+
+    <!-- 3. 서체 설정 -->
+    <div class="config-section">
+      <div class="config-title">서체 상세 설정 (가독성 추천 10종)</div>
+
+      <select id="font-family" class="select" style="margin-bottom:12px;">
+        <option value="Pretendard" selected>Pretendard (추천)</option>
+        <option value="SUIT">SUIT (추천)</option>
+        <option value="Spoqa Han Sans Neo">Spoqa Han Sans Neo (추천)</option>
+        <option value="NanumSquareNeo">NanumSquareNeo</option>
+        <option value="Noto Sans KR">Noto Sans KR</option>
+        <option value="IBM Plex Sans KR">IBM Plex Sans KR</option>
+        <option value="Gothic A1">Gothic A1</option>
+        <option value="Nanum Gothic">Nanum Gothic</option>
+        <option value="Gowun Dodum">Gowun Dodum</option>
+        <option value="Noto Serif KR">Noto Serif KR (세리프)</option>
+      </select>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>폰트 굵기</span><span class="range-val" id="fw-val">900</span></div>
+        <input type="range" id="font-weight" min="100" max="900" step="100" value="900">
+      </div>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>폰트 크기</span><span class="range-val" id="fs-val">120px</span></div>
+        <input type="range" id="font-size" min="40" max="250" value="120">
+      </div>
+
+      <!-- 추가: 줄간격/자간/그림자/테두리 -->
+      <div class="range-wrap" style="margin-top:12px;">
+        <div class="range-header"><span>줄간격 (Line Height)</span><span class="range-val" id="lh-val">1.35</span></div>
+        <input type="range" id="line-height" min="1.0" max="2.2" step="0.05" value="1.35">
+      </div>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>글씨 간격 (Letter Spacing)</span><span class="range-val" id="ls-val">0px</span></div>
+        <input type="range" id="letter-spacing" min="-5" max="30" step="1" value="0">
+      </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="shadow-on" checked> 그림자 사용</label>
+        <label><input type="checkbox" id="border-on" checked> 테두리/포인트 사용</label>
+        <label><input type="checkbox" id="stroke-on"> 외곽선(스트로크)</label>
+        <label><input type="checkbox" id="hl-box-on"> 강조줄 배경캡슐</label>
+      </div>
+
+      <div class="range-wrap" style="margin-top:10px;">
+        <div class="range-header"><span>그림자 강도</span><span class="range-val" id="sb-val">10</span></div>
+        <input type="range" id="shadow-blur" min="0" max="40" step="1" value="10">
+      </div>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>그림자 X</span><span class="range-val" id="sx-val">0</span></div>
+        <input type="range" id="shadow-x" min="-30" max="30" step="1" value="0">
+      </div>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>그림자 Y</span><span class="range-val" id="sy-val">10</span></div>
+        <input type="range" id="shadow-y" min="-30" max="30" step="1" value="10">
+      </div>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>외곽선 두께</span><span class="range-val" id="sw-val">8</span></div>
+        <input type="range" id="stroke-width" min="0" max="30" step="1" value="8">
+      </div>
+    </div>
+
+    <!-- 4. 테두리 및 프리셋 -->
+    <div class="config-section">
+      <div class="config-title">테두리 및 포인트 바</div>
+      <select id="border-mode" class="select" style="margin-bottom:12px;">
+        <option value="none">테두리 없음</option>
+        <option value="all">4면 전체 테두리</option>
+        <option value="left" selected>왼쪽 포인트 바</option>
+        <option value="top">상단 포인트 바</option>
+      </select>
+
+      <div class="range-wrap">
+        <div class="range-header"><span>테두리 두께</span><span class="range-val" id="bw-val">30px</span></div>
+        <input type="range" id="border-width" min="0" max="100" value="30">
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">컬러 프리셋 (20종)</div>
+      <div class="preset-grid" id="preset-grid"></div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-title">색상 직접 입력</div>
+
+      <div class="color-group">
+        <input type="color" id="bg-picker" class="color-input" value="#000000">
+        <input type="text" id="bg-hex" class="hex-input" value="#000000">
+        <label>배경색 (사진 투명 시 보임)</label>
+      </div>
+
+      <div class="color-group">
+        <input type="color" id="text-picker" class="color-input" value="#ede02a">
+        <input type="text" id="text-hex" class="hex-input" value="#ede02a">
+        <label>기본 글자/테두리 색상</label>
+      </div>
+
+      <div class="color-group">
+        <input type="color" id="hl-picker" class="color-input" value="#fbbf24">
+        <input type="text" id="hl-hex" class="hex-input" value="#fbbf24">
+        <label>강조 줄 색상</label>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="preview-wrap">
+      <canvas id="preview-canvas" width="1000" height="1000"></canvas>
+    </div>
+    <button class="btn-download" id="download-btn">고화질 WebP 저장 (한글 파일명)</button>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('preview-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const presets = [
+      { n: '네온', bg: '#000000', tx: '#ede02a' }, { n: '유튜브', bg: '#ffffff', tx: '#ff0000' },
+      { n: '네이버', bg: '#ffffff', tx: '#00d179' }, { n: '민트', bg: '#0f172a', tx: '#2dd4bf' },
+      { n: '사이버', bg: '#000000', tx: '#00f2ff' }, { n: '라임', bg: '#1a2e05', tx: '#bef264' },
+      { n: '퍼플', bg: '#581c87', tx: '#f5d0fe' }, { n: '망고', bg: '#fbbf24', tx: '#000000' },
+      { n: '오렌지', bg: '#fb923c', tx: '#ffffff' }, { n: '핑크', bg: '#000000', tx: '#ff007f' },
+      { n: '로얄', bg: '#1e3a8a', tx: '#ffffff' }, { n: '블랙', bg: '#000000', tx: '#ffffff' },
+      { n: '화이트', bg: '#ffffff', tx: '#000000' }, { n: '포레스트', bg: '#064e3b', tx: '#a7f3d0' },
+      { n: '커피', bg: '#451a03', tx: '#fed7aa' }, { n: '골드', bg: '#1c1917', tx: '#fbbf24' },
+      { n: '캔디', bg: '#fdf2f8', tx: '#db2777' }, { n: '그레이', bg: '#334155', tx: '#f1f5f9' },
+      { n: '바다', bg: '#0c4a6e', tx: '#bae6fd' }, { n: '썬셋', bg: '#7f1d1d', tx: '#fecaca' }
+    ];
+
+    let currentAlign = 'center';
+    let bgImage = null;
+
+    const el = {
+      text: document.getElementById('text-input'),
+      font: document.getElementById('font-family'),
+      weight: document.getElementById('font-weight'),
+      size: document.getElementById('font-size'),
+      mode: document.getElementById('border-mode'),
+      bWidth: document.getElementById('border-width'),
+      bgP: document.getElementById('bg-picker'),
+      bgH: document.getElementById('bg-hex'),
+      txP: document.getElementById('text-picker'),
+      txH: document.getElementById('text-hex'),
+      opacity: document.getElementById('image-opacity'),
+      overlay: document.getElementById('image-overlay'),
+
+      // 추가 기능
+      shadowOn: document.getElementById('shadow-on'),
+      borderOn: document.getElementById('border-on'),
+      strokeOn: document.getElementById('stroke-on'),
+      strokeWidth: document.getElementById('stroke-width'),
+      shadowBlur: document.getElementById('shadow-blur'),
+      shadowX: document.getElementById('shadow-x'),
+      shadowY: document.getElementById('shadow-y'),
+      lineHeight: document.getElementById('line-height'),
+      letterSpacing: document.getElementById('letter-spacing'),
+
+      hlP: document.getElementById('hl-picker'),
+      hlH: document.getElementById('hl-hex'),
+      hlBoxOn: document.getElementById('hl-box-on')
+    };
+
+    // 프리셋 렌더
+    presets.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'preset-card';
+      div.innerHTML = `<div class="preset-box" style="background:${p.bg}; border:1px solid #ddd;"></div><div class="preset-label">${p.n}</div>`;
+      div.onclick = () => {
+        el.bgP.value = p.bg; el.bgH.value = p.bg.toUpperCase();
+        el.txP.value = p.tx; el.txH.value = p.tx.toUpperCase();
+        draw();
+      };
+      document.getElementById('preset-grid').appendChild(div);
+    });
+
+    // 정렬 버튼
+    document.querySelectorAll('.align-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.align-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentAlign = btn.dataset.align;
+        draw();
+      };
+    });
+
+    // 사진 업로드
+    document.getElementById('image-upload').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => { bgImage = img; draw(); };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function resetImage() {
+      bgImage = null;
+      document.getElementById('image-upload').value = '';
+      draw();
+    }
+
+    // 컬러 입력 동기화
+    const sync = (p, h) => {
+      p.oninput = () => { h.value = p.value.toUpperCase(); draw(); };
+      h.oninput = () => { if (/^#[0-9A-F]{6}$/i.test(h.value)) { p.value = h.value; draw(); } };
+    };
+    sync(el.bgP, el.bgH);
+    sync(el.txP, el.txH);
+    sync(el.hlP, el.hlH);
+
+    // 캔버스 자간 렌더링(캔버스는 letter-spacing이 없어서 직접 배치)
+    function fillTextWithLetterSpacing(ctx, text, x, y, align, letterSpacingPx) {
+      if (!letterSpacingPx) {
+        ctx.fillText(text, x, y);
+        return;
+      }
+      const chars = Array.from(text);
+      const widths = chars.map(ch => ctx.measureText(ch).width);
+      const totalW = widths.reduce((a, b) => a + b, 0) + letterSpacingPx * Math.max(0, chars.length - 1);
+
+      let startX = x;
+      if (align === 'center') startX = x - totalW / 2;
+      if (align === 'right') startX = x - totalW;
+
+      let cx = startX;
+      for (let i = 0; i < chars.length; i++) {
+        ctx.fillText(chars[i], cx, y);
+        cx += widths[i] + letterSpacingPx;
+      }
+    }
+
+    // 라운드 박스(강조 캡슐)
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawHighlightBox(x, y, text, fs, align, bgColor) {
+      const metrics = ctx.measureText(text);
+      const padX = Math.floor(fs * 0.45);
+      const padY = Math.floor(fs * 0.22);
+      const w = metrics.width + padX * 2;
+      const h = fs + padY * 2;
+      let boxX = x - w / 2;
+      if (align === 'left') boxX = x;
+      if (align === 'right') boxX = x - w;
+      const boxY = y - h / 2;
+
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = bgColor;
+      roundRect(ctx, boxX, boxY, w, h, Math.floor(h / 2));
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function parseLines(raw) {
+      const lines = raw.split('\n');
+      return lines.map(l => {
+        const trimmed = l.trimStart();
+        const isHL = trimmed.startsWith('!');
+        const text = isHL ? l.replace(/^(\s*)!\s?/, '$1') : l;
+        return { isHL, text };
+      });
+    }
+
+    function draw() {
+      const parsedLines = parseLines(el.text.value);
+
+      const fs = parseInt(el.size.value, 10);
+      const fw = el.weight.value;
+
+      const bw = parseInt(el.bWidth.value, 10);
+      const mode = el.mode.value;
+
+      const op = parseInt(el.opacity.value, 10) / 100;
+      const overlay = parseInt(el.overlay.value, 10) / 100; // 0~0.8
+
+      const lhMul = parseFloat(el.lineHeight.value);
+      const lsPx = parseInt(el.letterSpacing.value, 10);
+
+      const borderEnabled = el.borderOn.checked;
+      const shadowEnabled = el.shadowOn.checked;
+      const strokeEnabled = el.strokeOn.checked;
+
+      const sBlur = parseInt(el.shadowBlur.value, 10);
+      const sX = parseInt(el.shadowX.value, 10);
+      const sY = parseInt(el.shadowY.value, 10);
+
+      const strokeW = parseInt(el.strokeWidth.value, 10);
+
+      const hlColor = el.hlH.value;
+      const hlBoxOn = el.hlBoxOn.checked;
+
+      // 값 표시
+      document.getElementById('fs-val').innerText = fs + 'px';
+      document.getElementById('fw-val').innerText = fw;
+      document.getElementById('bw-val').innerText = bw + 'px';
+      document.getElementById('opacity-val').innerText = el.opacity.value + '%';
+      document.getElementById('overlay-val').innerText = el.overlay.value + '%';
+      document.getElementById('lh-val').innerText = lhMul.toFixed(2);
+      document.getElementById('ls-val').innerText = lsPx + 'px';
+      document.getElementById('sb-val').innerText = sBlur;
+      document.getElementById('sx-val').innerText = sX;
+      document.getElementById('sy-val').innerText = sY;
+      document.getElementById('sw-val').innerText = strokeW;
+
+      // 1) 배경색
+      ctx.globalAlpha = 1.0;
+      ctx.fillStyle = el.bgH.value;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 2) 배경 사진(cover) + opacity
+      if (bgImage) {
+        ctx.globalAlpha = op;
+
+        const canvasRatio = canvas.width / canvas.height;
+        const imgRatio = bgImage.width / bgImage.height;
+        let drawW, drawH, drawX, drawY;
+
+        if (imgRatio > canvasRatio) {
+          drawH = canvas.height;
+          drawW = canvas.height * imgRatio;
+          drawX = (canvas.width - drawW) / 2;
+          drawY = 0;
+        } else {
+          drawW = canvas.width;
+          drawH = canvas.width / imgRatio;
+          drawX = 0;
+          drawY = (canvas.height - drawH) / 2;
+        }
+        ctx.drawImage(bgImage, drawX, drawY, drawW, drawH);
+
+        // 2-1) 오버레이(가독성)
+        if (overlay > 0) {
+          ctx.globalAlpha = overlay;
+          ctx.fillStyle = '#000000';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 3) 테두리/포인트 (ON/OFF)
+      if (borderEnabled) {
+        ctx.fillStyle = el.txH.value;
+
+        if (mode === 'all') {
+          ctx.strokeStyle = el.txH.value;
+          ctx.lineWidth = bw * 2;
+          ctx.strokeRect(0, 0, canvas.width, canvas.height);
+        } else if (mode === 'left') {
+          ctx.fillRect(0, 0, bw, canvas.height);
+        } else if (mode === 'top') {
+          ctx.fillRect(0, 0, canvas.width, bw);
+        }
+      }
+
+      // 4) 텍스트 렌더링
+      ctx.font = `${fw} ${fs}px "${el.font.value}", sans-serif`;
+      ctx.textBaseline = 'middle';
+
+      let x = canvas.width / 2;
+      if (currentAlign === 'left') x = (mode === 'left' && borderEnabled ? bw : 0) + 80;
+      else if (currentAlign === 'right') x = canvas.width - 80;
+      ctx.textAlign = currentAlign;
+
+      const lh = fs * lhMul;
+      const totalH = parsedLines.length * lh;
+      let startY = (canvas.height - totalH) / 2 + (lh / 2);
+
+      // 그림자 (ON/OFF + 세부조절)
+      if (shadowEnabled) {
+        ctx.shadowColor = "rgba(0,0,0,0.35)";
+        ctx.shadowBlur = sBlur;
+        ctx.shadowOffsetX = sX;
+        ctx.shadowOffsetY = sY;
+      } else {
+        ctx.shadowColor = "rgba(0,0,0,0)";
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
+      }
+
+      parsedLines.forEach((obj, i) => {
+        const y = startY + (i * lh);
+        const isHL = obj.isHL;
+        const line = obj.text;
+
+        // 강조 캡슐(옵션)
+        if (isHL && hlBoxOn && line.trim().length) {
+          // 그림자 박스에도 적용되면 지저분할 수 있어서 박스는 그림자 없이 그리기
+          const prevShadow = { c: ctx.shadowColor, b: ctx.shadowBlur, x: ctx.shadowOffsetX, y: ctx.shadowOffsetY };
+          ctx.shadowColor = "rgba(0,0,0,0)";
+          ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+          drawHighlightBox(x, y, line, fs, currentAlign, hlColor);
+
+          // 원복
+          ctx.shadowColor = prevShadow.c;
+          ctx.shadowBlur = prevShadow.b;
+          ctx.shadowOffsetX = prevShadow.x;
+          ctx.shadowOffsetY = prevShadow.y;
+        }
+
+        // 색상
+        ctx.fillStyle = isHL ? hlColor : el.txH.value;
+
+        // 외곽선(옵션)
+        if (strokeEnabled && strokeW > 0 && line.trim().length) {
+          ctx.save();
+          ctx.lineWidth = strokeW;
+          ctx.strokeStyle = "rgba(0,0,0,0.78)";
+          ctx.shadowColor = "rgba(0,0,0,0)"; // 외곽선에 그림자 붙으면 번짐
+          ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
+
+          // strokeText는 자간 직접배치가 어려워서, 자간이 0일 때만 정확함
+          // 자간이 있을 때는 fillTextWithLetterSpacing만 적용하고 외곽선은 생략(깔끔 우선)
+          if (lsPx === 0) ctx.strokeText(line, x, y);
+
+          ctx.restore();
+        }
+
+        // 자간 적용 fill
+        fillTextWithLetterSpacing(ctx, line, x, y, currentAlign, lsPx);
+      });
+
+      // 그림자 초기화
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.shadowColor = "rgba(0,0,0,0)";
+    }
+
+    // 다운로드
+    document.getElementById('download-btn').onclick = function() {
+      const rawText = el.text.value;
+      let safeName = rawText
+        .replace(/\n/g, '_')
+        .replace(/[^\w\sㄱ-ㅎㅏ-ㅣ가-힣]/gi, '')
+        .trim()
+        .replace(/\s+/g, '_')
+        .replace(/__+/g, '_');
+
+      if (!safeName) safeName = 'thumbnail';
+
+      const dataUrl = canvas.toDataURL('image/webp', 0.85);
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = `${safeName.substring(0, 100)}.webp`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    };
+
+    // 입력 이벤트
+    [
+      el.text, el.font, el.weight, el.size, el.mode, el.bWidth,
+      el.opacity, el.overlay,
+      el.shadowOn, el.borderOn, el.strokeOn, el.strokeWidth,
+      el.shadowBlur, el.shadowX, el.shadowY,
+      el.lineHeight, el.letterSpacing,
+      el.hlP, el.hlH, el.hlBoxOn
+    ].forEach(input => input.oninput = draw);
+
+    // 최초 렌더
+    document.fonts.ready.then(draw);
+  </script>
+</body>
+</html>
